@@ -11,8 +11,8 @@ for servo in AllServoChannels:
     print(f"Initialised servo {servo}")
 
 SERVO_ANGLES = {
-    0: 45,
-    1: 135
+    0: 10,
+    1: 60
 }
 
 @app.route('/')

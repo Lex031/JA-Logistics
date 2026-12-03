@@ -48,15 +48,29 @@ function renderSwitchRoute(id, spinFullCircle = false) {
 function toggleSwitch(id) {
   switches[id] = !switches[id];
   const isDiverging = switches[id];
+  const state = isDiverging ? 1 : 0;
 
   // Geef `true` mee zodat de pijl een extra 360°-ronde maakt naar de nieuwe stand
   renderSwitchRoute(id, true);
 
-  const stateStr = `SW${id}:${isDiverging ? 1 : 0}`;
+  const stateStr = `SW${id}:${state}`;
   document.getElementById("status").innerText =
     `Turnout ${id} set to ${isDiverging ? "DIVERGING" : "DEFAULT"} (${stateStr})`;
 
-  sendRaw(`${id}:${isDiverging ? 1 : 0}\n`);
+  // Send switch state to Flask backend to move the M5 servo
+  fetch("/switch", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ switch_id: id, state: state })
+  })
+  .then(response => response.json())
+  .then(data => console.log("Servo updated:", data))
+  .catch(err => console.error("Failed to reach Flask:", err));
+
+  // Keep if you still need Bluetooth serial output
+  if (typeof sendRaw === "function") {
+    sendRaw(`${id}:${state}\n`);
+  }
 }
 
 function setTrainPos(name, x, y) {
