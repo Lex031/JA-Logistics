@@ -1,4 +1,5 @@
 import ClientLayout from "./client.layout";
+import ThemeRegistry from "./ThemeRegistry";
 import "./globals.css";
 
 export const metadata = {
@@ -11,9 +12,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <ClientLayout>
-          {children}
-        </ClientLayout>
+        <ThemeRegistry>
+          <ClientLayout>
+            {children}
+          </ClientLayout>
+        </ThemeRegistry>
       </body>
     </html>
   );

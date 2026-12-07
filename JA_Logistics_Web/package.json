@@ -9,17 +9,24 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@hookform/resolvers": "^7.0.10",
     "@mui/icons-material": "^9.5.0",
     "@mui/material": "^9.5.0",
+    "@mui/material-nextjs": "^9.6.0",
     "date-fns": "^4.4.0",
     "next": "16.4.6",
+    "nodemailer": "^10.6.2",
+    "nodemailer-juice": "^1.0.1",
     "pdfjs-dist": "^6.5.438",
     "react": "19.3.0",
     "react-device-detect": "^2.2.3",
     "react-dom": "19.3.0",
-    "react-pdf": "^11.1.0"
+    "react-hook-form": "^7.92.0",
+    "react-pdf": "^11.1.0",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "babel-plugin-react-compiler": "1.0.0",
