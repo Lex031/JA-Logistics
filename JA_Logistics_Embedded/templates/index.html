@@ -2,111 +2,158 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <title>John Allen Timesaver - LEGO Control GUI</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <title>John Allen Timesaver — Railway Control Panel</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <h1>John Allen's Timesaver — Track &amp; Train Control</h1>
+  <header class="panel-header">
+    <div class="header-title">
+      <span class="badge">JA Logistics</span>
+      <h1>John Allen's Railway Control Panel</h1>
+    </div>
 
-  <!-- Connection & Throttle Bar -->
-  <div class="toolbar">
-    <input type="text" id="hubNameInput" placeholder="Hub name (optional)">
-    <button id="btnConnect" class="btn-connect" onclick="connectHub()">Connect Hub</button>
-    <button id="btnDisconnect" class="btn-disconnect" onclick="disconnectHub()" disabled>Disconnect</button>
-    <button class="btn-rev" onclick="sendCmd('r')">◀ Reverse</button>
-    <button class="btn-stop" onclick="sendCmd('s')">■ Stop</button>
-    <button class="btn-fwd" onclick="sendCmd('f')">Forward ▶</button>
-    <button class="btn-puzzle" onclick="newPuzzle()">🎲 New Puzzle Goal</button>
+    <!-- Connection & Throttle Bar -->
+    <div class="toolbar">
+      <div class="control-group">
+        <input type="text" id="hubNameInput" placeholder="bluetooth-hub-name" />
+        <button id="btnConnect" class="btn btn-connect" onclick="connectHub()">Connect</button>
+        <button id="btnDisconnect" class="btn btn-disconnect" onclick="disconnectHub()" disabled>Disconnect</button>
+      </div>
+
+      <div class="control-group throttle-group">
+        <button class="btn btn-rev" onclick="sendCmd('r')">◀ REV</button>
+        <button class="btn btn-stop" onclick="sendCmd('s')">■ STOP</button>
+        <button class="btn btn-fwd" onclick="sendCmd('f')">FWD ▶</button>
+      </div>
+
+      <button class="btn btn-puzzle" onclick="newPuzzle()">New Waybill</button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <span class="status-led"></span>
+    <span id="status">Disconnected — Click turnouts (SW1–SW5) to throw switches, or click a siding box to spot LOCO</span>
   </div>
-
-  <div id="status">Status: Disconnected (Click SW1–SW5 to toggle turnouts, or click a capacity box to move LOCO)</div>
 
   <!-- Interactive SVG Track Diagram -->
   <div class="board">
     <svg viewBox="0 0 920 340">
-      <!-- 1. TOP TRACK -->
-      <line x1="110" y1="65" x2="810" y2="65" class="track-base" />
+      <defs>
+        <!-- Mask that carves out the center gap between two steel rails -->
+        <mask id="dual-rail-mask">
+          <rect x="0" y="0" width="920" height="340" fill="white" />
+          <g stroke="black" stroke-width="4" stroke-linecap="butt" fill="none">
+            <line x1="110" y1="65" x2="810" y2="65" />
+            <line x1="460" y1="65" x2="290" y2="225" />
+            <line x1="375" y1="145" x2="555" y2="145" />
+            <line x1="555" y1="145" x2="640" y2="225" />
+            <line x1="40" y1="225" x2="880" y2="225" />
+            <line x1="380" y1="225" x2="310" y2="290" />
+            <line x1="110" y1="290" x2="310" y2="290" />
+          </g>
+        </mask>
 
-      <!-- 2. DIAGONAL CROSSOVER -->
-      <line x1="460" y1="65" x2="290" y2="225" class="track-base" />
+        <!-- Subtle drafting grid -->
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#d5d2c8" stroke-width="0.75"/>
+        </pattern>
+      </defs>
 
-      <!-- 3. MIDDLE SIDING -->
-      <line x1="375" y1="145" x2="555" y2="145" class="track-base" />
-      <line x1="555" y1="145" x2="640" y2="225" class="track-base" />
+      <!-- Trackbed Background -->
+      <rect x="0" y="0" width="920" height="340" fill="url(#grid)" />
 
-      <!-- 4. BOTTOM MAIN LINE -->
-      <line x1="40" y1="225" x2="880" y2="225" class="track-base" />
+      <!-- LAYER 1: WOODEN SLEEPERS / TIES -->
+      <g class="track-sleepers">
+        <line x1="110" y1="65" x2="810" y2="65" />
+        <line x1="460" y1="65" x2="290" y2="225" />
+        <line x1="375" y1="145" x2="555" y2="145" />
+        <line x1="555" y1="145" x2="640" y2="225" />
+        <line x1="40" y1="225" x2="880" y2="225" />
+        <line x1="380" y1="225" x2="310" y2="290" />
+        <line x1="110" y1="290" x2="310" y2="290" />
+      </g>
 
-      <!-- 5. BOTTOM-LEFT SPUR -->
-      <line x1="380" y1="225" x2="310" y2="290" class="track-base" />
-      <line x1="110" y1="290" x2="310" y2="290" class="track-base" />
+      <!-- LAYER 2: TWIN STEEL RAILS -->
+      <g class="track-rails" mask="url(#dual-rail-mask)">
+        <line x1="110" y1="65" x2="810" y2="65" />
+        <line x1="460" y1="65" x2="290" y2="225" />
+        <line x1="375" y1="145" x2="555" y2="145" />
+        <line x1="555" y1="145" x2="640" y2="225" />
+        <line x1="40" y1="225" x2="880" y2="225" />
+        <line x1="380" y1="225" x2="310" y2="290" />
+        <line x1="110" y1="290" x2="310" y2="290" />
+      </g>
 
-      <!-- GELE ROUTE-LIJNEN PER WISSEL (0 = default, 1 = diverging) -->
-      <!-- SW1: links op top track vs. schuin naar onder -->
+      <!-- BUFFER STOPS (Dead-end track bumpers) -->
+      <g class="buffer-stop">
+        <line x1="110" y1="57" x2="110" y2="73" />
+        <line x1="810" y1="57" x2="810" y2="73" />
+        <line x1="40"  y1="217" x2="40"  y2="233" />
+        <line x1="880" y1="217" x2="880" y2="233" />
+        <line x1="110" y1="282" x2="110" y2="298" />
+      </g>
+
+      <!-- LAYER 3: ACTIVE ROUTE HIGHLIGHTS (Signal Amber) -->
       <line x1="460" y1="65" x2="240" y2="65" class="track-route" id="route-sw1-0" />
       <line x1="460" y1="65" x2="375" y2="145" class="track-route" id="route-sw1-1" />
 
-      <!-- SW2: rechts op midden-spoor vs. schuin naar onder -->
       <line x1="375" y1="145" x2="555" y2="145" class="track-route" id="route-sw2-0" />
       <line x1="375" y1="145" x2="290" y2="225" class="track-route" id="route-sw2-1" />
 
-      <!-- SW3: rechts op onderste spoor vs. schuin naar boven -->
       <line x1="290" y1="225" x2="380" y2="225" class="track-route" id="route-sw3-0" />
       <line x1="290" y1="225" x2="375" y2="145" class="track-route" id="route-sw3-1" />
 
-      <!-- SW4: links op onderste spoor vs. schuin naar onder (spur) -->
       <line x1="380" y1="225" x2="290" y2="225" class="track-route" id="route-sw4-0" />
       <line x1="380" y1="225" x2="310" y2="290" class="track-route" id="route-sw4-1" />
 
-      <!-- SW5: links op onderste spoor vs. schuin naar boven (midden-spoor) -->
       <line x1="640" y1="225" x2="530" y2="225" class="track-route" id="route-sw5-0" />
       <line x1="640" y1="225" x2="555" y2="145" class="track-route" id="route-sw5-1" />
 
-      <!-- STORAGE CAPACITY BOXES -->
-      <g onclick="setTrainPos('TOP_LEFT', 220, 65)">
-        <rect x="200" y="47" width="40" height="36" class="cap-box" />
+      <!-- STORAGE CAPACITY BOXES (Yard Signboards) -->
+      <g class="cap-group" onclick="setTrainPos('TOP_LEFT', 220, 65)">
+        <rect x="202" y="49" width="36" height="32" class="cap-box" />
         <text x="220" y="65" class="cap-text">3</text>
-        <text x="220" y="34" class="zone-sub">TOP LEFT</text>
+        <text x="220" y="36" class="zone-sub">TOP LEFT</text>
       </g>
 
-      <g onclick="setTrainPos('TOP_RIGHT', 640, 65)">
-        <rect x="620" y="47" width="40" height="36" class="cap-box" />
+      <g class="cap-group" onclick="setTrainPos('TOP_RIGHT', 640, 65)">
+        <rect x="622" y="49" width="36" height="32" class="cap-box" />
         <text x="640" y="65" class="cap-text">3</text>
-        <text x="640" y="34" class="zone-sub">TOP RIGHT</text>
+        <text x="640" y="36" class="zone-sub">TOP RIGHT</text>
       </g>
 
-      <g onclick="setTrainPos('MID_1', 475, 145)">
-        <rect x="455" y="127" width="40" height="36" class="cap-box" />
+      <g class="cap-group" onclick="setTrainPos('MID_1', 475, 145)">
+        <rect x="457" y="129" width="36" height="32" class="cap-box" />
         <text x="475" y="145" class="cap-text">1</text>
-        <text x="475" y="114" class="zone-sub">MID SIDING</text>
+        <text x="475" y="116" class="zone-sub">MID SIDING</text>
       </g>
 
-      <g onclick="setTrainPos('BOT_LEFT', 140, 225)">
-        <rect x="120" y="207" width="40" height="36" class="cap-box" />
+      <g class="cap-group" onclick="setTrainPos('BOT_LEFT', 140, 225)">
+        <rect x="122" y="209" width="36" height="32" class="cap-box" />
         <text x="140" y="225" class="cap-text">2</text>
-        <text x="140" y="194" class="zone-sub">BOT LEFT</text>
+        <text x="140" y="196" class="zone-sub">BOT LEFT</text>
       </g>
 
-      <g onclick="setTrainPos('BOT_MID', 510, 225)">
-        <rect x="490" y="207" width="40" height="36" class="cap-box" />
+      <g class="cap-group" onclick="setTrainPos('BOT_MID', 510, 225)">
+        <rect x="492" y="209" width="36" height="32" class="cap-box" />
         <text x="510" y="225" class="cap-text">2</text>
-        <text x="510" y="194" class="zone-sub">BOT CENTER</text>
+        <text x="510" y="196" class="zone-sub">BOT CENTER</text>
       </g>
 
-      <g onclick="setTrainPos('BOT_RIGHT', 780, 225)">
-        <rect x="760" y="207" width="40" height="36" class="cap-box" />
+      <g class="cap-group" onclick="setTrainPos('BOT_RIGHT', 780, 225)">
+        <rect x="762" y="209" width="36" height="32" class="cap-box" />
         <text x="780" y="225" class="cap-text">2</text>
-        <text x="780" y="194" class="zone-sub">BOT RIGHT</text>
+        <text x="780" y="196" class="zone-sub">BOT RIGHT</text>
       </g>
 
-      <g onclick="setTrainPos('BOT_SPUR', 200, 290)">
-        <rect x="180" y="272" width="40" height="36" class="cap-box" />
+      <g class="cap-group" onclick="setTrainPos('BOT_SPUR', 200, 290)">
+        <rect x="182" y="274" width="36" height="32" class="cap-box" />
         <text x="200" y="290" class="cap-text">2</text>
         <text x="200" y="324" class="zone-sub">BOT SPUR</text>
       </g>
 
-      <!-- 5 TURNOUT SWITCH NODES WITH DIRECTION ARROWS -->
+      <!-- 5 TURNOUT SWITCH LEVERS / NODES -->
       <g class="switch-node" transform="translate(460, 65)" onclick="toggleSwitch(1)">
         <polygon id="arrow-sw1" points="19,-6 31,0 19,6" class="route-arrow" />
         <circle r="15" class="switch-circle" id="btn-sw1" />
@@ -137,18 +184,18 @@
         <text class="switch-label">SW5</text>
       </g>
 
-      <!-- TRAIN POSITION INDICATOR -->
+      <!-- LOCOMOTIVE TOKEN -->
       <g id="train-token" transform="translate(140, 225)">
-        <rect x="-25" y="-28" width="50" height="20" rx="5" class="train-marker" />
-        <text y="-18" class="train-text">LOCO</text>
+        <rect x="-26" y="-30" width="52" height="20" rx="3" class="train-marker" />
+        <text y="-20" class="train-text">LOCO</text>
       </g>
     </svg>
   </div>
 
-  <!-- Timesaver Car Destination Goals -->
+  <!-- Timesaver Car Destination Waybills -->
   <div class="puzzle-box" id="puzzleGoals"></div>
 
-  <script src="{{ url_for('static', filename='js/bluetooth.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="bluetooth.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
