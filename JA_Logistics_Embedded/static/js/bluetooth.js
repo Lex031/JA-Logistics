@@ -7,6 +7,8 @@ let commandChar = null;
 function updateConnectionButtons(isConnected) {
   document.getElementById("btnConnect").disabled = isConnected;
   document.getElementById("btnDisconnect").disabled = !isConnected;
+  const led = document.querySelector(".status-led");
+  if (led) led.style.background = isConnected ? "#22c55e" : "#f59e0b";
 }
 
 async function connectHub() {
