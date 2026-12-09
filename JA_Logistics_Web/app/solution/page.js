@@ -19,7 +19,7 @@ const features = [
         title: "Raspberry Pi",
         description:
             "We use a Raspberry Pi to connect with the switches and control the track layout.",
-        image: "/images/solution/raspberry-pi.jpeg",
+        image: "https://i.postimg.cc/t47jJGYq/raspberry-pi.jpg",
         github: "https://github.com/Lex031/JA-Logistics/tree/Embedded/JA_Logistics_Embedded",
         technologies: [
             "Python",
@@ -31,7 +31,7 @@ const features = [
         title: "LEGO and Bluetooth",
         description:
             "We connect to the train via the LEGO controller in the train using its built-in Bluetooth.",
-        image: "/images/solution/track-layout.jpeg",
+        image: "https://i.postimg.cc/sg1rxCvV/track-layout.jpg",
         github: "https://github.com/Lex031/JA-Logistics/tree/Embedded/JA_Logistics_Embedded",
         technologies: [
             "Javascript",
@@ -43,7 +43,7 @@ const features = [
         title: "The Website",
         description:
             "Our website documents the project, explains our solution, and presents the technologies used during development.",
-        image: "/images/solution/website.png",
+        image: "https://i.postimg.cc/JztL0CG7/website.png",
         github: "https://github.com/Lex031/JA-Logistics/tree/Web/JA_Logistics_Web",
         technologies: [
             "Next.js",
@@ -206,8 +206,7 @@ export default function Solution() {
 
                                             <Stack
                                                 direction="row"
-                                                flexWrap="wrap"
-                                                gap={1}
+                                                sx={{ flexWrap: "wrap", gap: 1 }}
                                             >
                                                 {feature.technologies.map(
                                                     (technology) => (
@@ -327,17 +326,16 @@ export default function Solution() {
                         }}
                     >
                         <Box
-                            component="video"
-                            src="/videos/track-demo.mp4"
-                            controls
-                            muted
-                            playsInline
+                            component="iframe"
+                            src="https://www.youtube.com/embed/Gq2VnHD2QuY"
+                            title="Project Demonstration"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
                             sx={{
                                 display: "block",
                                 width: "100%",
                                 aspectRatio: "16 / 9",
-                                objectFit: "contain",
-                                backgroundColor: navy,
+                                border: 0,
                             }}
                         />
                     </Paper>
